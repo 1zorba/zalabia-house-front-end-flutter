@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 
-void main() {
-  return runApp(zalabia());
-}
+import 'app/app.dart';
+import 'core/di/injection_container.dart';
 
-class zalabia extends StatelessWidget {
-  const zalabia({super.key});
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(),
-    );
-  }
+  await initializeDependencies();
+
+  runApp(const zalabia());
 }
