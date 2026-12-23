@@ -1,10 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zalabia_house/core/network/api_exception.dart';
+import 'package:zalabia_house/features/auth/data/models/login_model.dart';
+import 'package:zalabia_house/features/auth/data/repositories/auth_repository.dart';
 
-import '../../../../core/network/api_exception.dart';
-
-import '../../data/models/login_model.dart';
-import '../../data/repositories/auth_repository.dart';
-
+ 
 import 'auth_cubit.dart';
 import 'login_state.dart';
 

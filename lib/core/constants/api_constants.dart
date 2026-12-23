@@ -4,8 +4,7 @@ class ApiConstants {
 
   // Base URL
   // استبدل IP بعنوان جهاز الكمبيوتر الذي يعمل عليه Laravel.
-  static const String baseUrl =
-      'http://192.168.50.72:8000/api/v1';
+  static const String baseUrl ='http://192.168.41.72:8000/api/v1';
 
   // API Headers
   static const String accept = 'application/json';

@@ -1,42 +1,40 @@
 import 'package:flutter/material.dart';
-import 'app_colors.dart';
 
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String fontFamily = 'Cairo';
+  static const TextStyle headlineLarge = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.bold,
+    height: 1.4,
+  );
 
-  static const TextStyle heading = TextStyle(
-    fontFamily: fontFamily,
+  static const TextStyle headlineMedium = TextStyle(
     fontSize: 24,
     fontWeight: FontWeight.bold,
-    color: AppColors.textPrimary,
+    height: 1.4,
   );
 
-  static const TextStyle title = TextStyle(
-    fontFamily: fontFamily,
+  static const TextStyle titleLarge = TextStyle(
     fontSize: 20,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
+    fontWeight: FontWeight.bold,
+    height: 1.5,
   );
 
-  static const TextStyle body = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.normal,
-    color: AppColors.textPrimary,
-  );
-
-  static const TextStyle caption = TextStyle(
-    fontFamily: fontFamily,
-    fontSize: 12,
-    color: AppColors.textSecondary,
-  );
-
-  static const TextStyle button = TextStyle(
-    fontFamily: fontFamily,
+  static const TextStyle titleMedium = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w600,
-    color: Colors.white,
+    height: 1.5,
+  );
+
+  static const TextStyle bodyLarge = TextStyle(fontSize: 16, height: 1.7);
+
+  static const TextStyle bodyMedium = TextStyle(fontSize: 14, height: 1.6);
+
+  static const TextStyle bodySmall = TextStyle(fontSize: 12, height: 1.5);
+
+  static const TextStyle button = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
   );
 }

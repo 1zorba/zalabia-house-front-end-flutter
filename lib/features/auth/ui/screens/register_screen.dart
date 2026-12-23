@@ -2,10 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/di/injection_container.dart';
-import '../../../../app/route_names.dart';
-import '../../logic/cubit/register_cubit.dart';
-import '../../logic/cubit/register_state.dart';
+import 'package:zalabia_house/app/route_names.dart';
+import 'package:zalabia_house/core/di/injection_container.dart';
+import 'package:zalabia_house/core/widgets/app_button.dart';
+import 'package:zalabia_house/core/widgets/app_text_field.dart';
+import 'package:zalabia_house/core/widgets/auth_footer_prompt.dart';
+import 'package:zalabia_house/core/widgets/text_fields/app_confirm_password_field.dart';
+import 'package:zalabia_house/core/widgets/text_fields/app_password_field.dart';
+import 'package:zalabia_house/core/widgets/text_fields/app_phone_field.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/register_cubit.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/register_state.dart';
+import 'package:zalabia_house/features/auth/ui/widgets/auth/register/register_header.dart';
 
 class RegisterScreen extends StatelessWidget {
   const RegisterScreen({super.key});
@@ -49,282 +56,258 @@ class _RegisterFormState extends State<_RegisterForm> {
   }
 
   void _register() {
-    if (!_formKey.currentState!.validate()) return;
+    final isValid = _formKey.currentState?.validate() ?? false;
+
+    if (!isValid) return;
 
     context.read<RegisterCubit>().register(
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
-      passwordConfirmation: _confirmPasswordController.text,
       phone: _phoneController.text.trim(),
       password: _passwordController.text,
+      passwordConfirmation: _confirmPasswordController.text,
     );
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+      );
+  }
+
+  void _handleRegisterState(BuildContext context, RegisterState state) {
+    if (state.status == RegisterStatus.failure) {
+      _showMessage(state.message ?? 'تعذر إنشاء الحساب.');
+    }
+
+    if (state.status == RegisterStatus.success) {
+      final email = state.email;
+
+      if (email == null || email.isEmpty) {
+        _showMessage(
+          'تم إرسال الطلب، لكن لم يصل البريد الإلكتروني في الاستجابة.',
+        );
+        return;
+      }
+
+      context.go(
+        '${RouteNames.verifyEmail}?email=${Uri.encodeQueryComponent(email)}',
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('إنشاء حساب')),
+      backgroundColor: colorScheme.surface,
+
+      appBar: AppBar(title: const Text('إنشاء حساب'), centerTitle: true),
+
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
+
               child: BlocConsumer<RegisterCubit, RegisterState>(
-                listener: (context, state) {
-                  if (state.status == RegisterStatus.failure) {
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        SnackBar(
-                          content: Text(state.message ?? 'تعذر إنشاء الحساب.'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                  }
+                listener: _handleRegisterState,
 
-                  if (state.status == RegisterStatus.success) {
-                    final email = state.email;
-
-                    if (email == null || email.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'تم إرسال الطلب، لكن لم يصل البريد الإلكتروني في الاستجابة.',
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
-                    context.go(
-                      '${RouteNames.verifyEmail}?email=${Uri.encodeQueryComponent(email)}',
-                    );
-                  }
-                },
                 builder: (context, state) {
                   final isLoading = state.status == RegisterStatus.loading;
 
-                  return Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Icon(
-                          Icons.person_add_alt_1_rounded,
-                          size: 64,
-                          color: Color(0xFF593829),
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 22,
+                      vertical: 30,
+                    ),
+
+                    decoration: BoxDecoration(
+                      color: colorScheme.surface,
+
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(65),
+                        bottomLeft: Radius.circular(65),
+                        bottomRight: Radius.circular(24),
+                      ),
+
+                      border: Border.all(
+                        color: colorScheme.primary.withValues(alpha: 0.12),
+                      ),
+
+                      boxShadow: [
+                        BoxShadow(
+                          color: colorScheme.shadow.withValues(alpha: 0.07),
+                          blurRadius: 28,
+                          offset: const Offset(0, 12),
                         ),
+                      ],
+                    ),
 
-                        const SizedBox(height: 16),
+                    child: AutofillGroup(
+                      child: Form(
+                        key: _formKey,
 
-                        Text(
-                          'انضم إلى بيت الزلابيا والبرعي',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          mainAxisSize: MainAxisSize.min,
 
-                        const SizedBox(height: 8),
+                          children: [
+                            const RegisterHeader(),
 
-                        Text(
-                          'أنشئ حسابك واستمتع بتجربة طلب سهلة.',
-                          textAlign: TextAlign.center,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
-                        ),
+                            const SizedBox(height: 32),
 
-                        const SizedBox(height: 28),
+                            // الاسم
+                            AppTextField(
+                              controller: _nameController,
+                              label: 'الاسم الكامل',
+                              prefixIcon: Icons.person_outline,
+                              enabled: !isLoading,
+                              textCapitalization: TextCapitalization.words,
+                              autofillHints: const [AutofillHints.name],
+                              validator: (value) {
+                                final name = value?.trim() ?? '';
 
-                        TextFormField(
-                          controller: _nameController,
-                          enabled: !isLoading,
-                          textInputAction: TextInputAction.next,
-                          textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'الاسم الكامل',
-                            prefixIcon: Icon(Icons.person_outline),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'يرجى إدخال الاسم.';
-                            }
+                                if (name.isEmpty) {
+                                  return 'يرجى إدخال الاسم.';
+                                }
 
-                            if (value.trim().length < 3) {
-                              return 'الاسم قصير جدًا.';
-                            }
+                                if (name.length < 3) {
+                                  return 'الاسم قصير جدًا.';
+                                }
 
-                            return null;
-                          },
-                        ),
+                                return null;
+                              },
+                            ),
 
-                        const SizedBox(height: 16),
+                            const SizedBox(height: 18),
 
-                        TextFormField(
-                          controller: _emailController,
-                          enabled: !isLoading,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.email],
-                          decoration: const InputDecoration(
-                            labelText: 'البريد الإلكتروني',
-                            prefixIcon: Icon(Icons.email_outlined),
-                          ),
-                          validator: (value) {
-                            final email = value?.trim() ?? '';
+                            // البريد الإلكتروني
+                            AppTextField(
+                              controller: _emailController,
+                              label: 'البريد الإلكتروني',
+                              prefixIcon: Icons.email_outlined,
+                              keyboardType: TextInputType.emailAddress,
+                              enabled: !isLoading,
+                              autofillHints: const [AutofillHints.email],
+                              validator: (value) {
+                                final email = value?.trim() ?? '';
 
-                            if (email.isEmpty) {
-                              return 'يرجى إدخال البريد الإلكتروني.';
-                            }
+                                if (email.isEmpty) {
+                                  return 'يرجى إدخال البريد الإلكتروني.';
+                                }
 
-                            if (!RegExp(
-                              r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                            ).hasMatch(email)) {
-                              return 'البريد الإلكتروني غير صالح.';
-                            }
+                                if (!RegExp(
+                                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                ).hasMatch(email)) {
+                                  return 'البريد الإلكتروني غير صالح.';
+                                }
 
-                            return null;
-                          },
-                        ),
+                                return null;
+                              },
+                            ),
 
-                        const SizedBox(height: 16),
+                            const SizedBox(height: 18),
 
-                        TextFormField(
-                          controller: _phoneController,
-                          enabled: !isLoading,
-                          keyboardType: TextInputType.phone,
-                          textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(
-                            labelText: 'رقم الهاتف',
-                            prefixIcon: Icon(Icons.phone_outlined),
-                          ),
-                          validator: (value) {
-                            final phone = value?.trim() ?? '';
+                            // الهاتف
+                            AppPhoneField(
+                              controller: _phoneController,
+                              label: 'رقم الهاتف',
+                              enabled: !isLoading,
+                              validator: (value) {
+                                final phone = value?.trim() ?? '';
 
-                            if (phone.isEmpty) {
-                              return 'يرجى إدخال رقم الهاتف.';
-                            }
+                                if (phone.isEmpty) {
+                                  return 'يرجى إدخال رقم الهاتف.';
+                                }
 
-                            if (phone.length < 7) {
-                              return 'رقم الهاتف غير صالح.';
-                            }
+                                if (phone.length < 7) {
+                                  return 'رقم الهاتف غير صالح.';
+                                }
 
-                            return null;
-                          },
-                        ),
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 18),
 
-                        const SizedBox(height: 16),
-
-                        TextFormField(
-                          controller: _passwordController,
-                          enabled: !isLoading,
-                          obscureText: _obscurePassword,
-                          textInputAction: TextInputAction.next,
-                          autofillHints: const [AutofillHints.newPassword],
-                          decoration: InputDecoration(
-                            labelText: 'كلمة المرور',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              onPressed: () {
+                            // كلمة المرور
+                            AppPasswordField(
+                              controller: _passwordController,
+                              label: 'كلمة المرور',
+                              enabled: !isLoading,
+                              obscureText: _obscurePassword,
+                              onToggleVisibility: () {
                                 setState(() {
                                   _obscurePassword = !_obscurePassword;
                                 });
                               },
-                              icon: Icon(
-                                _obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'يرجى إدخال كلمة المرور.';
+                                }
+
+                                if (value.length < 8) {
+                                  return 'كلمة المرور يجب ألا تقل عن 8 أحرف.';
+                                }
+
+                                return null;
+                              },
                             ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'يرجى إدخال كلمة المرور.';
-                            }
 
-                            if (value.length < 8) {
-                              return 'كلمة المرور يجب ألا تقل عن 8 أحرف.';
-                            }
+                            const SizedBox(height: 18),
 
-                            return null;
-                          },
-                        ),
+                            // تأكيد كلمة المرور
+                            AppConfirmPasswordField(
+                              controller: _confirmPasswordController,
 
-                        const SizedBox(height: 16),
-
-                        TextFormField(
-                          controller: _confirmPasswordController,
-                          enabled: !isLoading,
-                          obscureText: _obscureConfirmPassword,
-                          textInputAction: TextInputAction.done,
-                          onFieldSubmitted: (_) {
-                            if (!isLoading) _register();
-                          },
-                          decoration: InputDecoration(
-                            labelText: 'تأكيد كلمة المرور',
-                            prefixIcon: const Icon(Icons.lock_reset),
-                            suffixIcon: IconButton(
-                              onPressed: () {
+                              enabled: !isLoading,
+                              obscureText: _obscureConfirmPassword,
+                              onToggleVisibility: () {
                                 setState(() {
                                   _obscureConfirmPassword =
                                       !_obscureConfirmPassword;
                                 });
                               },
-                              icon: Icon(
-                                _obscureConfirmPassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
+                              onSubmitted: (_) {
+                                if (!isLoading) _register();
+                              },
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'يرجى تأكيد كلمة المرور.';
+                                }
+
+                                if (value != _passwordController.text) {
+                                  return 'كلمتا المرور غير متطابقتين.';
+                                }
+
+                                return null;
+                              },
+                              passwordController: _passwordController,
                             ),
-                          ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'يرجى تأكيد كلمة المرور.';
-                            }
 
-                            if (value != _passwordController.text) {
-                              return 'كلمتا المرور غير متطابقتين.';
-                            }
+                            const SizedBox(height: 28),
+                            AppButton(
+                              title: 'إنشاء الحساب',
+                              isLoading: isLoading,
+                              onPressed: _register,
+                            ),
 
-                            return null;
-                          },
-                        ),
+                            const SizedBox(height: 18),
 
-                        const SizedBox(height: 28),
-
-                        SizedBox(
-                          height: 52,
-                          child: ElevatedButton(
-                            onPressed: isLoading ? null : _register,
-                            child: isLoading
-                                ? const SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: Colors.white,
-                                    ),
-                                  )
-                                : const Text('إنشاء الحساب'),
-                          ),
-                        ),
-
-                        const SizedBox(height: 16),
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Text('لديك حساب بالفعل؟'),
-                            TextButton(
-                              onPressed: isLoading
-                                  ? null
-                                  : () => context.go(RouteNames.login),
-                              child: const Text('تسجيل الدخول'),
+                            AuthFooter(
+                              message: 'لديك حساب بالفعل؟',
+                              actionText: 'تسجيل الدخول',
+                              enabled: !isLoading,
+                              onPressed: () => context.go(RouteNames.login),
                             ),
                           ],
                         ),
-                      ],
+                      ),
                     ),
                   );
                 },

@@ -1,32 +1,28 @@
+
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zalabia_house/core/network/api_client.dart';
+import 'package:zalabia_house/core/storage/secure_storage_service.dart';
+import 'package:zalabia_house/core/theme/theme_cubit.dart';
+import 'package:zalabia_house/features/auth/data/repositories/auth_repository.dart';
+import 'package:zalabia_house/features/auth/data/services/auth_service.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/login_cubit.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/register_cubit.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/verify_email_cubit.dart';
 
 // Core
-import '../network/api_client.dart';
-import '../storage/secure_storage_service.dart';
-
-// Auth - Services
-import '../../features/auth/data/services/auth_service.dart';
-
-// Auth - Repositories
-import '../../features/auth/data/repositories/auth_repository.dart';
-
-// Auth - Cubits
-import '../../features/auth/logic/cubit/auth_cubit.dart';
-import '../../features/auth/logic/cubit/login_cubit.dart';
-import '../../features/auth/logic/cubit/register_cubit.dart';
-import '../../features/auth/logic/cubit/verify_email_cubit.dart';
-
+ 
+// Auth
+ 
 final GetIt sl = GetIt.instance;
 
 Future<void> initializeDependencies() async {
-  // ============================================================
-  // 1. Core Dependencies
-  // ============================================================
-
-  sl.registerLazySingleton<http.Client>(() => http.Client());
+  // 1. Core
+  sl.registerLazySingleton<http.Client>(
+    () => http.Client(),
+  );
 
   sl.registerLazySingleton<FlutterSecureStorage>(
     () => const FlutterSecureStorage(),
@@ -36,18 +32,21 @@ Future<void> initializeDependencies() async {
     () => SecureStorageService(sl<FlutterSecureStorage>()),
   );
 
-  sl.registerLazySingleton<ApiClient>(() => ApiClient(sl<http.Client>()));
+  sl.registerLazySingleton<ApiClient>(
+    () => ApiClient(sl<http.Client>()),
+  );
 
-  // ============================================================
-  // 2. Auth Services
-  // ============================================================
+  // 2. Theme
+  sl.registerLazySingleton<ThemeCubit>(
+    () => ThemeCubit(),
+  );
 
-  sl.registerLazySingleton<AuthService>(() => AuthService(sl<ApiClient>()));
+  // 3. Auth Service
+  sl.registerLazySingleton<AuthService>(
+    () => AuthService(sl<ApiClient>()),
+  );
 
-  // ============================================================
-  // 3. Auth Repositories
-  // ============================================================
-
+  // 4. Auth Repository
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepository(
       authService: sl<AuthService>(),
@@ -55,14 +54,11 @@ Future<void> initializeDependencies() async {
     ),
   );
 
-  // ============================================================
-  // 4. Auth Cubits
-  // ============================================================
+  // 5. Auth Cubits
+  sl.registerLazySingleton<AuthCubit>(
+    () => AuthCubit(sl<AuthRepository>()),
+  );
 
-  // نسخة واحدة مشتركة طوال عمر التطبيق.
-  sl.registerLazySingleton<AuthCubit>(() => AuthCubit(sl<AuthRepository>()));
-
-  // نسخة جديدة لكل عملية إنشاء LoginCubit.
   sl.registerFactory<LoginCubit>(
     () => LoginCubit(
       authRepository: sl<AuthRepository>(),
@@ -70,7 +66,9 @@ Future<void> initializeDependencies() async {
     ),
   );
 
-  sl.registerFactory<RegisterCubit>(() => RegisterCubit(sl<AuthRepository>()));
+  sl.registerFactory<RegisterCubit>(
+    () => RegisterCubit(sl<AuthRepository>()),
+  );
 
   sl.registerFactory<VerifyEmailCubit>(
     () => VerifyEmailCubit(sl<AuthRepository>()),

@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:zalabia_house/core/di/injection_container.dart';
+import 'package:zalabia_house/core/theme/app_theme.dart';
+import 'package:zalabia_house/core/theme/theme_cubit.dart';
+import 'package:zalabia_house/features/auth/logic/cubit/auth_cubit.dart';
 
-import '../core/di/injection_container.dart';
-import '../core/theme/app_theme.dart';
-import '../features/auth/logic/cubit/auth_cubit.dart';
-
+ 
 import 'app_router.dart';
 
 class zalabia extends StatefulWidget {
@@ -26,14 +27,32 @@ class _zalabiaState extends State<zalabia> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<AuthCubit>.value(
-      value: sl<AuthCubit>(),
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        title: 'بيت الزلابيا والبرعي',
-        theme: AppTheme.lightTheme,
-        routerConfig: AppRouter.router,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AuthCubit>.value(
+          value: sl<AuthCubit>(),
+        ),
+        BlocProvider<ThemeCubit>.value(
+          value: sl<ThemeCubit>(),
+        ),
+      ],
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp.router(
+            debugShowCheckedModeBanner: false,
+            title: 'بيت الزلابيا والبرعي',
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: themeMode,
+
+            routerConfig: AppRouter.router,
+          );
+        },
       ),
     );
   }
 }
+
+
+
+ 
