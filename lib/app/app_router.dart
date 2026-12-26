@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zalabia_house/features/auth/ui/screens/Home_screen.dart';
+import 'package:zalabia_house/features/home/splash_screen.dart';
 
 import '../core/di/injection_container.dart';
 import '../features/auth/logic/cubit/auth_cubit.dart';
@@ -20,8 +21,7 @@ class AppRouter {
 
   static final AuthCubit _authCubit = sl<AuthCubit>();
 
-  static final _AuthRefreshListenable _refreshListenable =
-      _AuthRefreshListenable(_authCubit);
+  static final _AuthRefreshListenable _refreshListenable =_AuthRefreshListenable(_authCubit);
 
   static final GoRouter router = GoRouter(
     initialLocation: RouteNames.splash,
@@ -30,7 +30,7 @@ class AppRouter {
       // Splash
       GoRoute(
         path: RouteNames.splash,
-        builder: (context, state) => const _SplashScreen(),
+        builder: (context, state) => const SplashScreen(),
       ),
 
       // Login
@@ -104,8 +104,7 @@ class AppRouter {
 // الاستماع لتغيّر حالة المصادقة وإعادة تقييم redirect
 // ============================================================
 
-class _AuthRefreshListenable extends ChangeNotifier {
-  _AuthRefreshListenable(AuthCubit authCubit) {
+class _AuthRefreshListenable extends ChangeNotifier {_AuthRefreshListenable(AuthCubit authCubit) {
     _subscription = authCubit.stream.listen((_) {
       notifyListeners();
     });
@@ -124,41 +123,3 @@ class _AuthRefreshListenable extends ChangeNotifier {
 // شاشة التحميل أثناء التحقق من الجلسة
 // ============================================================
 
-class _SplashScreen extends StatelessWidget {
-  const _SplashScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<AuthCubit, AuthState>(
-      builder: (context, state) {
-        if (state.status == AuthStatus.failure) {
-          return Scaffold(
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      state.message ?? 'تعذر التحقق من الجلسة.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () {
-                        context.read<AuthCubit>().checkAuth();
-                      },
-                      child: const Text('إعادة المحاولة'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        }
-
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
-      },
-    );
-  }
-}

@@ -22,7 +22,7 @@ class LoginCubit extends Cubit<LoginState> {
   // تسجيل الدخول
   // ============================================================
 
-  Future<void> login({required String email, required String password}) async {
+Future<void> login({required String email, required String password}) async {
     emit(const LoginState(status: LoginStatus.loading));
 
     try {
@@ -33,9 +33,7 @@ class LoginCubit extends Cubit<LoginState> {
 
       final response = await _authRepository.login(request);
 
-      // تحديث حالة المصادقة العامة.
-      _authCubit.setAuthenticated(response.user);
-
+      // لا نستدعي _authCubit.setAuthenticated هنا حتى لا ينتقل فوراً
       emit(
         LoginState(
           status: LoginStatus.success,
@@ -55,6 +53,12 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
+  /// تُستدعى عند ضغط زر "موافق" في SuccessDialog
+  void confirmLogin() {
+    if (state.user != null) {
+      _authCubit.setAuthenticated(state.user!);
+    }
+  }
   // ============================================================
   // إعادة الحالة إلى البداية
   // ============================================================

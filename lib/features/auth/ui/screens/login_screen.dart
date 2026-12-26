@@ -7,6 +7,8 @@ import 'package:zalabia_house/core/di/injection_container.dart';
 import 'package:zalabia_house/core/widgets/app_button.dart';
 import 'package:zalabia_house/features/auth/logic/cubit/login_cubit.dart';
 import 'package:zalabia_house/features/auth/logic/cubit/login_state.dart';
+import 'package:zalabia_house/features/auth/ui/widgets/error_toast.dart';
+import 'package:zalabia_house/features/auth/ui/widgets/success_toast.dart';
 
 import '../widgets/auth/login/login_header.dart';
 import '../widgets/auth/login/login_email_field.dart';
@@ -89,7 +91,7 @@ class _LoginFormState extends State<_LoginForm> {
               child: BlocConsumer<LoginCubit, LoginState>(
                 listener: (context, state) {
                   if (state.status == LoginStatus.failure) {
-                    _showErrorMessage(state.message ?? 'تعذر تسجيل الدخول.');
+                    ErrorToast.show(context, 'كلمة المرور غير صحيحة');
                   }
                 },
                 builder: (context, state) {
@@ -124,10 +126,37 @@ class _LoginFormState extends State<_LoginForm> {
                         ),
 
                         const SizedBox(height: 28),
-                        AppButton(
-                          title: 'تسجيل الدخول',
-                          isLoading: isLoading,
-                          onPressed: _login,
+                        BlocConsumer<LoginCubit, LoginState>(
+                          listenWhen: (previous, current) =>
+                              previous.status != current.status,
+                          listener: (context, state) {
+                            if (state.status == LoginStatus.success) {
+                              SuccessDialog.show(
+                                context,
+                                state.message ??
+                                    'تم تسجيل الدخول بنجاح، أهلاً بك.',
+                                onConfirm: () {
+                                  // الآن فقط نُحدّث AuthCubit لينتقل بسلاسة إلى الصفحة الرئيسية
+                                  context.read<LoginCubit>().confirmLogin();
+                                },
+                              );
+                            } else if (state.status == LoginStatus.failure) {
+                              ErrorToast.show(
+                                context,
+                                state.message ?? 'حدث خطأ أثناء تسجيل الدخول.',
+                              );
+                            }
+                          },
+                          builder: (context, state) {
+                            final isLoading =
+                                state.status == LoginStatus.loading;
+
+                            return AppButton(
+                              title: 'تسجيل الدخول',
+                              isLoading: isLoading,
+                              onPressed: isLoading ? null : _login,
+                            );
+                          },
                         ),
 
                         const SizedBox(height: 20),
