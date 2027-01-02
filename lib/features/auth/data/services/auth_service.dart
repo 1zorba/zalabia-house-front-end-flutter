@@ -1,9 +1,9 @@
- 
 import 'package:zalabia_house/core/constants/api_constants.dart';
 import 'package:zalabia_house/core/network/api_client.dart';
 import 'package:zalabia_house/features/auth/data/models/auth_request_models.dart';
 import 'package:zalabia_house/features/auth/data/models/auth_response_model.dart';
 import 'package:zalabia_house/features/auth/data/models/login_model.dart';
+import 'package:zalabia_house/features/auth/data/models/user_model.dart';
 
 class AuthService {
   final ApiClient _apiClient;
@@ -83,5 +83,34 @@ class AuthService {
     throw const FormatException(
       'استجابة الخادم غير متوافقة مع التنسيق المتوقع.',
     );
+  }
+
+  Future<UserModel> updateProfile({
+    required String token,
+    required String name,
+    required String phone,
+  }) async {
+    final response = await _apiClient.put(
+      ApiConstants.updateProfile,
+      token: token,
+      body: {'name': name.trim(), 'phone': phone.trim()},
+    );
+
+    final json = _toJsonMap(response);
+    final data = json['data'];
+
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException(
+        'بيانات المستخدم غير موجودة في استجابة الخادم.',
+      );
+    }
+
+    final user = data['user'];
+
+    if (user is! Map<String, dynamic>) {
+      throw const FormatException('تنسيق بيانات المستخدم غير صحيح.');
+    }
+
+    return UserModel.fromJson(user);
   }
 }

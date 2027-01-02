@@ -3,7 +3,6 @@ import 'package:zalabia_house/core/network/api_exception.dart';
 import 'package:zalabia_house/features/auth/data/models/user_model.dart';
 import 'package:zalabia_house/features/auth/data/repositories/auth_repository.dart';
 
- 
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
@@ -73,6 +72,34 @@ class AuthCubit extends Cubit<AuthState> {
           message: 'تم تسجيل الخروج محليًا، لكن تعذر تأكيده من الخادم.',
         ),
       );
+    }
+  }
+
+  Future<UserModel> updateProfile({
+    required String name,
+    required String phone,
+  }) async {
+    final currentUser = state.user;
+
+    if (currentUser == null) {
+      throw StateError('لا يوجد مستخدم مسجل الدخول.');
+    }
+
+    emit(AuthState(status: AuthStatus.updatingProfile, user: currentUser));
+
+    try {
+      final updatedUser = await _authRepository.updateProfile(
+        name: name,
+        phone: phone,
+      );
+
+      emit(AuthState(status: AuthStatus.authenticated, user: updatedUser));
+
+      return updatedUser;
+    } catch (_) {
+      emit(AuthState(status: AuthStatus.authenticated, user: currentUser));
+
+      rethrow;
     }
   }
 }

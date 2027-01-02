@@ -91,8 +91,8 @@ class _LoginFormState extends State<_LoginForm> {
               child: BlocConsumer<LoginCubit, LoginState>(
                 listener: (context, state) {
                   if (state.status == LoginStatus.failure) {
-                    ErrorToast.show(context, 'كلمة المرور غير صحيحة');
-                  }
+                    // ErrorToast.show(context, 'كلمة المرور غير صحيحة');
+                   }
                 },
                 builder: (context, state) {
                   final isLoading = state.status == LoginStatus.loading;

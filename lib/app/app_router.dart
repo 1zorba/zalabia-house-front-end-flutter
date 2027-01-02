@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
+ import 'package:go_router/go_router.dart';
 import 'package:zalabia_house/features/auth/ui/screens/Home_screen.dart';
+import 'package:zalabia_house/features/categories/ui/screens/categories_screen.dart';
 import 'package:zalabia_house/features/home/splash_screen.dart';
 
 import '../core/di/injection_container.dart';
@@ -13,7 +13,7 @@ import '../features/auth/logic/cubit/auth_state.dart';
 import '../features/auth/ui/screens/login_screen.dart';
 import '../features/auth/ui/screens/register_screen.dart';
 import '../features/auth/ui/screens/verify_email_screen.dart';
- 
+
 import 'route_names.dart';
 
 class AppRouter {
@@ -21,7 +21,8 @@ class AppRouter {
 
   static final AuthCubit _authCubit = sl<AuthCubit>();
 
-  static final _AuthRefreshListenable _refreshListenable =_AuthRefreshListenable(_authCubit);
+  static final _AuthRefreshListenable _refreshListenable =
+      _AuthRefreshListenable(_authCubit);
 
   static final GoRouter router = GoRouter(
     initialLocation: RouteNames.splash,
@@ -104,7 +105,8 @@ class AppRouter {
 // الاستماع لتغيّر حالة المصادقة وإعادة تقييم redirect
 // ============================================================
 
-class _AuthRefreshListenable extends ChangeNotifier {_AuthRefreshListenable(AuthCubit authCubit) {
+class _AuthRefreshListenable extends ChangeNotifier {
+  _AuthRefreshListenable(AuthCubit authCubit) {
     _subscription = authCubit.stream.listen((_) {
       notifyListeners();
     });
@@ -122,4 +124,3 @@ class _AuthRefreshListenable extends ChangeNotifier {_AuthRefreshListenable(Auth
 // ============================================================
 // شاشة التحميل أثناء التحقق من الجلسة
 // ============================================================
-

@@ -12,7 +12,7 @@ class ApiClient {
 
   ApiClient(this._client);
 
-  Future<dynamic> get(String endpoint, {String? token}) async {
+  Future<dynamic> get(String endpoint, {String? token}) {
     return _sendRequest(method: 'GET', endpoint: endpoint, token: token);
   }
 
@@ -20,7 +20,7 @@ class ApiClient {
     String endpoint, {
     Map<String, dynamic>? body,
     String? token,
-  }) async {
+  }) {
     return _sendRequest(
       method: 'POST',
       endpoint: endpoint,
@@ -33,7 +33,7 @@ class ApiClient {
     String endpoint, {
     Map<String, dynamic>? body,
     String? token,
-  }) async {
+  }) {
     return _sendRequest(
       method: 'PUT',
       endpoint: endpoint,
@@ -42,7 +42,7 @@ class ApiClient {
     );
   }
 
-  Future<dynamic> delete(String endpoint, {String? token}) async {
+  Future<dynamic> delete(String endpoint, {String? token}) {
     return _sendRequest(method: 'DELETE', endpoint: endpoint, token: token);
   }
 
@@ -53,15 +53,16 @@ class ApiClient {
     String? token,
   }) async {
     try {
-      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+      final uri = _buildUri(endpoint);
 
-      final headers = <String, String>{
-        'Accept': ApiConstants.accept,
-        'Content-Type': ApiConstants.contentType,
-      };
+      final headers = <String, String>{'Accept': ApiConstants.accept};
 
-      if (token != null && token.isNotEmpty) {
-        headers['Authorization'] = 'Bearer $token';
+      if (body != null) {
+        headers['Content-Type'] = ApiConstants.contentType;
+      }
+
+      if (token != null && token.trim().isNotEmpty) {
+        headers['Authorization'] = 'Bearer ${token.trim()}';
       }
 
       late http.Response response;
@@ -104,42 +105,73 @@ class ApiClient {
       }
 
       return _handleResponse(response);
+    } on HandshakeException {
+      throw const ApiException(message: 'تعذر إنشاء اتصال آمن بالخادم.');
     } on SocketException {
       throw const ApiException(
         message: 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت.',
       );
     } on TimeoutException {
       throw const ApiException(message: 'انتهت مهلة الاتصال بالخادم.');
-    } on FormatException {
-      throw const ApiException(
-        message: 'استجابة الخادم ليست بصيغة JSON صحيحة.',
-      );
     } on http.ClientException {
       throw const ApiException(message: 'حدث خطأ أثناء الاتصال بالخادم.');
     }
   }
 
+  Uri _buildUri(String endpoint) {
+    if (endpoint.trim().isEmpty) {
+      throw ArgumentError('API endpoint cannot be empty.');
+    }
+
+    final baseUrl = ApiConstants.baseUrl.replaceFirst(RegExp(r'/+$'), '');
+
+    final path = endpoint.startsWith('/') ? endpoint : '/$endpoint';
+
+    return Uri.parse('$baseUrl$path');
+  }
+
   dynamic _handleResponse(http.Response response) {
-    final dynamic data;
+    dynamic data;
 
     if (response.body.isEmpty) {
       data = null;
     } else {
-      data = jsonDecode(response.body);
+      try {
+        data = jsonDecode(response.body);
+      } on FormatException {
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          throw ApiException(
+            message: 'استجابة الخادم ليست بصيغة JSON صحيحة.',
+            statusCode: response.statusCode,
+          );
+        }
+
+        data = null;
+      }
     }
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return data;
     }
 
-    final message = data is Map<String, dynamic>
-        ? data['message']?.toString() ?? 'حدث خطأ غير متوقع.'
-        : 'حدث خطأ غير متوقع.';
+    final message = _extractErrorMessage(data);
 
     throw ApiException(
       message: message,
       statusCode: response.statusCode,
       errors: data is Map<String, dynamic> ? data['errors'] : null,
     );
+  }
+
+  String _extractErrorMessage(dynamic data) {
+    if (data is Map<String, dynamic>) {
+      final message = data['message'];
+
+      if (message is String && message.trim().isNotEmpty) {
+        return message.trim();
+      }
+    }
+
+    return 'تعذر تنفيذ الطلب. يرجى المحاولة مجدداً.';
   }
 }

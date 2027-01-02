@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:zalabia_house/core/theme/theme_cubit.dart';
+import 'package:zalabia_house/features/profile/presentation/screens/profile_screen.dart';
 
 import '../../../auth/logic/cubit/auth_cubit.dart';
 import '../../../auth/logic/cubit/auth_state.dart';
@@ -933,7 +934,10 @@ class _AppDrawer extends StatelessWidget {
                   _DrawerItem(
                     icon: Icons.person_outline_rounded,
                     title: 'حسابي',
-                    onTap: () => onItemTap('حسابي'),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                    ),
                   ),
                   _DrawerItem(
                     icon: Icons.settings_outlined,

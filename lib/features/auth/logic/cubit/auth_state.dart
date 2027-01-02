@@ -1,7 +1,14 @@
 import 'package:equatable/equatable.dart';
 import 'package:zalabia_house/features/auth/data/models/user_model.dart';
 
-enum AuthStatus { initial, loading, authenticated, unauthenticated, failure }
+enum AuthStatus {
+  initial,
+  loading,
+  authenticated,
+  updatingProfile,
+  unauthenticated,
+  failure,
+}
 
 class AuthState extends Equatable {
   final AuthStatus status;

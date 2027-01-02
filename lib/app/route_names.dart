@@ -6,4 +6,5 @@ class RouteNames {
   static const String register = '/register';
   static const String verifyEmail = '/verify-email';
   static const String home = '/home';
+  static const String profile = '/profile';
 }
